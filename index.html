@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Zenda Apps</title>
+  <meta name="description" content="Zenda: dos compañeros haciendo aplicaciones para empresas y para resolver el uso diario de las personas. TiendyFacil y MyFolio.">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==================== Colores (sacados del boceto) ==================== */
+    :root {
+      --negro: #000000;
+      --crema: #F3EFE6;
+      --marino: #0A1D3D;
+      --azul: #1F50B9;
+      --celeste: #9CC0E8;
+      --pastilla: #D5E0F9;
+      --gris: #5B6578;
+    }
+
+    * { box-sizing: border-box; }
+    html { overflow-x: hidden; }
+    body { overflow-x: hidden; }
+    body {
+      margin: 0;
+      background: var(--negro);
+      color: var(--crema);
+      font-family: "Manrope", "Segoe UI", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .contenedor { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+    .etiqueta { font-size: 13px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; }
+
+    /* ==================== Barra de arriba ==================== */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+      transition: color 0.25s, box-shadow 0.3s, transform 0.35s ease;
+    }
+    header .contenedor { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+    .logo { cursor: default; user-select: none; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; letter-spacing: -0.3px; }
+    .logo i { display: block; width: 9px; height: 9px; }
+    .logo .cuadros { display: grid; grid-template-columns: 9px 9px; grid-template-rows: 9px 9px; }
+    .logo .c1 { background: currentColor; }
+    .logo .c2 { grid-column: 2; grid-row: 2; background: var(--azul); }
+    nav { display: flex; gap: 26px; }
+    nav a { text-decoration: none; font-size: 15px; font-weight: 500; opacity: 0.85; }
+    nav a:hover { opacity: 1; }
+    /* Sobre la parte crema, la barra se vuelve crema con letras azul marino */
+    /* Apenas bajás, la barra toma fondo oscuro para no pisar los textos */
+    /* Con fondo: el color lo calcula el código según lo que hay justo debajo de la barra */
+    header.con-fondo { backdrop-filter: blur(10px); box-shadow: 0 1px 0 rgba(127,127,127,0.18); }
+    /* Mientras pasás por la bienvenida la barra se esconde, para no tapar nada */
+    header.oculta { transform: translateY(-100%); }
+    header.claro { color: var(--marino); }
+
+    /* ==================== Bienvenida con cuadraditos ==================== */
+    .bienvenida {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      min-height: 520px;
+      display: flex; flex-direction: column; align-items: center;
+      overflow: hidden;
+    }
+    .bienvenida h1 {
+      margin: 0;
+      padding-top: 26vh;
+      font-size: clamp(54px, 11vw, 124px);
+      line-height: 0.98;
+      font-weight: 800;
+      letter-spacing: -3px;
+      text-align: center;
+      position: relative; z-index: 2;
+      animation: entrar 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .deslizar {
+      position: relative; z-index: 2;
+      margin-top: 9vh;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; letter-spacing: 3px; color: rgba(243, 239, 230, 0.55);
+      text-decoration: none;
+      animation: entrar 1.1s 0.5s both;
+    }
+    .deslizar svg { animation: rebote 1.8s ease-in-out infinite; }
+    @keyframes rebote { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+    @keyframes entrar { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+    /* Los cuadraditos ocupan todo el espacio que queda debajo de "Deslizá" */
+    #pixeles { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46%; display: block; }
+    /* Los cuadraditos se funden de a poco en el azul de la historia, sin corte */
+    .bienvenida::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; pointer-events: none;
+      background: linear-gradient(180deg, rgba(10,29,61,0) 0%, rgba(10,29,61,0.55) 45%, rgba(10,29,61,0.9) 80%, #0A1D3D 100%); }
+    section { scroll-margin-top: 70px; }
+
+    /* ==================== Historia ==================== */
+    .historia {
+      background: linear-gradient(180deg, var(--marino) 0%, var(--marino) calc(100% - 360px), #12306E calc(100% - 300px), #1D4BAD calc(100% - 230px), #5D8BD3 calc(100% - 160px), var(--celeste) calc(100% - 100px), #E2E4E8 calc(100% - 40px), var(--crema) 100%);
+      padding: 120px 0 360px; position: relative;
+    }
+    .historia .etiqueta { color: var(--celeste); }
+    .historia > .contenedor { position: relative; z-index: 1; }
+    /* Franja de cuadraditos igual a la bienvenida, pero subiendo en crema */
+    #pixeles-historia { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 360px; display: block; pointer-events: none; }
+    .historia h2 { font-size: clamp(46px, 8vw, 88px); line-height: 1; margin: 10px 0 26px; font-weight: 800; letter-spacing: -2.5px; }
+    .historia p { font-size: clamp(19px, 2.6vw, 26px); line-height: 1.45; max-width: 700px; margin: 0; color: #E6E9F2; }
+    .historia p + p { margin-top: 18px; font-size: clamp(16px, 1.8vw, 19px); color: #B9C3DA; }
+    .camino { list-style: none; margin: 70px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid rgba(255,255,255,0.18); }
+    .camino li { padding: 26px 28px 0 0; position: relative; }
+    .camino li::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; background: var(--azul); }
+    .camino li:first-child::before { background: var(--crema); }
+    .camino .cuando { font-size: 13px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--celeste); }
+    .camino h3 { font-size: 22px; margin: 8px 0 8px; font-weight: 800; letter-spacing: -0.4px; }
+    .camino .texto { font-size: 16px; line-height: 1.5; color: #B9C3DA; }
+    .subtitulo { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin: 100px 0 0; }
+    .valores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+    .valor { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); padding: 24px; border-radius: 22px; }
+    .valor b { display: block; font-size: 18px; margin-bottom: 6px; }
+    .valor span { font-size: 15px; line-height: 1.5; color: #C9D1E4; }
+    @media (max-width: 760px) {
+      .camino { grid-template-columns: 1fr; border-top: 0; border-left: 1px solid rgba(255,255,255,0.18); margin-top: 50px; }
+      .camino li { padding: 0 0 30px 24px; }
+      .camino li::before { top: 4px; left: -5px; }
+      .valores { grid-template-columns: 1fr; margin-top: 18px; }
+      .subtitulo { margin-top: 40px; }
+    }
+
+    /* ==================== Aplicaciones ==================== */
+    .aplicaciones { background: var(--crema); color: var(--marino); padding: 20px 0 40px; }
+    .aplicaciones .etiqueta { color: var(--azul); }
+    .aplicaciones h2 { font-size: clamp(38px, 6.5vw, 64px); line-height: 1.05; margin: 8px 0 34px; font-weight: 800; letter-spacing: -1.8px; }
+    .linea { border: none; border-top: 1.5px solid var(--marino); margin: 0; }
+
+    .fila { display: grid; grid-template-columns: 240px 1fr; gap: 24px; padding: 40px 0; }
+    .fila + .linea { margin-top: 0; }
+    .fila h3 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+    .app-nombre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .app-nombre h4 { margin: 0; font-size: clamp(36px, 5vw, 48px); font-weight: 800; letter-spacing: -1.4px; line-height: 1.1; }
+    .pastilla { background: var(--pastilla); color: var(--marino); font-size: 13px; font-weight: 600; padding: 4px 10px; }
+    .descripcion { color: var(--gris); font-size: 17px; line-height: 1.55; margin: 12px 0 22px; max-width: 520px; }
+
+    .planes { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--marino); }
+    .plan { padding: 22px 24px 26px; }
+    .plan.anual { background: var(--marino); color: var(--crema); }
+    .plan .tipo { font-size: 14px; font-weight: 600; opacity: 0.8; }
+    .plan .precio { font-size: clamp(30px, 4.2vw, 42px); font-weight: 800; letter-spacing: -1px; margin: 8px 0 4px; }
+    .plan .precio small { font-size: 15px; font-weight: 500; letter-spacing: 0; opacity: 0.8; }
+    .plan .nota { font-size: 15px; margin-top: 10px; }
+    .plan.anual .nota { font-weight: 700; color: #BFD3FF; }
+    .plan.mensual .nota { color: var(--gris); }
+
+    .acciones { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 22px; }
+    .boton {
+      display: inline-flex; align-items: center; gap: 10px;
+      font: inherit; font-weight: 700; font-size: 16px;
+      padding: 14px 22px; cursor: pointer; text-decoration: none;
+      background: var(--marino); color: var(--crema); border: 1.5px solid var(--marino);
+      transition: transform 0.15s, background 0.2s, color 0.2s;
+    }
+    .boton:hover { transform: translateY(-2px); background: var(--azul); border-color: var(--azul); }
+    .boton.borde { background: transparent; color: var(--marino); }
+    .boton.borde:hover { background: var(--marino); color: var(--crema); border-color: var(--marino); }
+    .prueba { color: var(--gris); font-size: 15px; }
+
+
+    footer { background: var(--crema); color: var(--gris); font-size: 14px; padding: 34px 0 60px; }
+    footer .contenedor { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    footer a { color: var(--azul); }
+
+    /* Aparecer suave al bajar */
+    .revelar { opacity: 0; transform: translateY(26px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .revelar.visto { opacity: 1; transform: none; }
+
+    /* ==================== Celular ==================== */
+    @media (max-width: 720px) {
+      .contenedor { padding: 0 20px; }
+      nav { gap: 18px; }
+      .bienvenida h1 { padding-top: 30vh; letter-spacing: -2px; }
+      .fila { grid-template-columns: 1fr; gap: 14px; padding: 32px 0; }
+      .planes { grid-template-columns: 1fr; }
+      .historia { padding: 90px 0 360px; }
+    }
+
+
+    /* ===== Categorías desplegables ===== */
+    .categoria { background: #fff; border-radius: 28px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 1px 0 rgba(10,29,61,0.06), 0 16px 36px -22px rgba(10,29,61,0.35); transition: box-shadow 0.3s; }
+    .categoria:hover { box-shadow: 0 1px 0 rgba(10,29,61,0.06), 0 20px 44px -20px rgba(10,29,61,0.45); }
+    .cat-boton { width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; padding: 26px clamp(22px, 3vw, 34px); border-radius: 28px; cursor: pointer; color: var(--marino); font: inherit; font-size: clamp(24px, 3vw, 30px); font-weight: 800; letter-spacing: -0.6px; text-align: left; }
+    .cat-boton .flecha { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--crema); box-sizing: border-box; transition: transform 0.35s ease; flex-shrink: 0; }
+    .cat-boton[aria-expanded="true"] .flecha { transform: rotate(180deg); }
+    .cat-boton:hover { color: var(--azul); }
+    .cat-cuerpo { height: 0; overflow: hidden; transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .cat-interior { overflow: hidden; }
+    .cat-interior > .app-tarjeta { margin: 0; }
+
+    /* ===== Tarjeta de cada aplicación =====
+       La tarjeta ocupa todo el recuadro de la categoría y baja en degradé desde el blanco
+       hasta los colores de su logo (igual que la historia pasa al crema).
+       Para sumar una app nueva: copiar un <article class="app-tarjeta ..."> y definir sus 5 colores. */
+    .app-tarjeta { --c1: #fff; --c2: #CEE0FF; --c3: #2F6BDB; --c4: #163A86; --c5: #0B1D45; --acento: #2F6BDB;
+      --brillo: color-mix(in srgb, var(--acento) 60%, transparent);  /* luz detrás del logo */
+      color: #F3F6FC; position: relative;
+      background: linear-gradient(180deg, var(--c1) 0px, var(--c2) 55px, var(--c3) 120px, var(--c4) 200px, var(--c5) 320px, var(--c5) 100%);
+      padding: 112px clamp(22px, 3vw, 34px) clamp(28px, 4vw, 40px); }
+    .app-tarjeta.tiendyfacil { --c2: #CEE0FF; --c3: #2F6BDB; --c4: #163A86; --c5: #0B1D45; --acento: #2F6BDB; --brillo: rgba(70,130,255,0.75);
+      background: linear-gradient(180deg, #fff 0px, var(--c2) 45px, var(--c3) 85px, var(--c4) 140px, var(--c5) 260px, var(--c5) 100%); }
+    .app-tarjeta.myfolio { --c2: #BFD6FF; --c3: #3B82F6; --c4: #12274D; --c5: #0A0E17; --acento: #3B82F6; }
+    .app-cabeza { display: flex; align-items: center; gap: 18px; }
+    .app-logo { width: 72px; height: 72px; border-radius: 18px; flex-shrink: 0; object-fit: cover;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0 42px 6px var(--brillo); }
+    .app-tarjeta h4 { margin: 0; font-size: clamp(32px, 4.5vw, 46px); font-weight: 800; letter-spacing: -1.2px; line-height: 1.1; color: #fff; }
+    .pastillas { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .app-tarjeta .pastilla { background: var(--acento); color: #fff; border-radius: 999px; padding: 5px 12px; }
+    .app-tarjeta .pastilla.tenue { background: transparent; color: #DCE6FA; border: 1px solid rgba(255,255,255,0.3); }
+    .app-tarjeta .descripcion { color: #B9C7E2; margin: 20px 0 24px; max-width: 600px; }
+    .app-tarjeta .planes { border: 0; gap: 12px; max-width: 760px; }
+    .app-tarjeta .plan { border-radius: 20px; }
+    .app-tarjeta .plan.anual { background: var(--acento); color: #fff; }
+    .app-tarjeta .plan.anual .nota { color: #fff; }
+    .app-tarjeta .plan.mensual { background: rgba(255,255,255,0.06); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
+    .app-tarjeta .plan.mensual .nota { color: #B9C7E2; }
+    .plan .moneda { font-size: 13px; margin-top: 4px; opacity: 0.75; }
+    .app-tarjeta .acciones { margin-top: 22px; }
+    .app-tarjeta .boton { background: #fff; color: var(--c5); border-color: #fff; border-radius: 999px; }
+    .app-tarjeta .boton:hover { background: var(--acento); color: #fff; border-color: var(--acento); }
+    .app-tarjeta.myfolio .boton { background: #3B82F6; color: #fff; border-color: #3B82F6; }
+    .app-tarjeta.myfolio .boton:hover { background: #fff; color: #0A0E17; border-color: #fff; }
+    .app-tarjeta .prueba { color: #B9C7E2; }
+    @media (max-width: 760px) { .app-logo { width: 56px; height: 56px; border-radius: 15px; } .app-tarjeta { padding-top: 96px; } }
+  </style>
+</head>
+<body>
+
+<header id="barra">
+  <div class="contenedor">
+    <div class="logo" aria-label="Zenda">
+      <span class="cuadros"><i class="c1"></i><i class="c2"></i></span>
+      zenda
+    </div>
+    <nav>
+      <a href="#historia">Historia</a>
+      <a href="#aplicaciones">Aplicaciones</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ==================== Bienvenida ==================== -->
+<section class="bienvenida" id="inicio">
+  <h1>Bienvenido<br>a Zenda.</h1>
+  <a class="deslizar" href="#historia">
+    DESLIZÁ
+    <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1.5l5 5 5-5"/></svg>
+  </a>
+  <canvas id="pixeles" aria-hidden="true"></canvas>
+</section>
+
+<!-- ==================== Historia ==================== -->
+<section class="historia" id="historia">
+  <canvas id="pixeles-historia" aria-hidden="true"></canvas>
+  <div class="contenedor">
+    <div class="etiqueta revelar">Zenda Apps</div>
+    <h2 class="revelar">Nuestra historia</h2>
+    <p class="revelar">Zenda nació en 2024 con dos compañeros y una idea simple: hacer nuestras propias aplicaciones, pensadas para la gente y los negocios de acá.</p>
+    <p class="revelar">Lo que empezó como un proyecto entre dos hoy es un pequeño estudio independiente. Diseñamos, programamos y acompañamos cada aplicación de principio a fin, sin intermediarios.</p>
+
+    <ol class="camino revelar">
+      <li>
+        <div class="cuando">2024</div>
+        <h3>El comienzo</h3>
+        <div class="texto">Dos compañeros deciden dejar de imaginar aplicaciones y empezar a hacerlas.</div>
+      </li>
+      <li>
+        <div class="cuando">Hoy</div>
+        <h3>Dos caminos</h3>
+        <div class="texto">Sistemas para negocios, como TiendyFacil, y herramientas para el día a día, como MyFolio.</div>
+      </li>
+      <li>
+        <div class="cuando">Lo que viene</div>
+        <h3>Más aplicaciones</h3>
+        <div class="texto">Nuevas ideas con el mismo criterio: simples, claras y hechas para quien las usa.</div>
+      </li>
+    </ol>
+
+    <h3 class="subtitulo revelar">Lo que nos define</h3>
+    <div class="valores revelar">
+      <div class="valor"><b>Simples</b><span>Que cualquiera las entienda en minutos, sin manuales.</span></div>
+      <div class="valor"><b>Completas</b><span>Sin planes recortados: el que paga, tiene todo.</span></div>
+      <div class="valor"><b>Cercanas</b><span>Hablás directamente con quienes las hacemos.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Aplicaciones ==================== -->
+<section class="aplicaciones" id="aplicaciones">
+  <div class="contenedor">
+    <div class="etiqueta revelar">Aplicaciones</div>
+    <h2 class="revelar">¿Qué estás buscando?</h2>
+
+    <!-- Para empresas -->
+    <div class="categoria revelar">
+      <button class="cat-boton" aria-expanded="false">
+        <span>Para empresas</span>
+        <svg class="flecha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="cat-cuerpo"><div class="cat-interior">
+
+        <article class="app-tarjeta tiendyfacil">
+          <div class="app-cabeza">
+            <img class="app-logo" src="data:image/png;base64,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" alt="Logo de TiendyFacil">
+            <div>
+              <h4>TiendyFacil</h4>
+              <div class="pastillas">
+                <span class="pastilla">Panaderías</span>
+                <span class="pastilla tenue">Próximamente más negocios</span>
+              </div>
+            </div>
+          </div>
+          <p class="descripcion">Sistema organizador para negocios: ventas, precios, caja, gastos y fiados en un solo lugar. Funciona sin internet. Los dos planes incluyen el producto completo.</p>
+
+          <div class="planes">
+            <div class="plan anual">
+              <div class="tipo">Anual</div>
+              <div class="precio"><span data-precio="anual"></span> <small>/año</small></div>
+              <div class="nota">2 meses gratis: ahorrás <span data-precio="ahorro"></span></div>
+              <div class="moneda">Pesos argentinos</div>
+            </div>
+            <div class="plan mensual">
+              <div class="tipo">Mensual</div>
+              <div class="precio"><span data-precio="mensual"></span> <small>/mes</small></div>
+              <div class="moneda">Pesos argentinos</div>
+            </div>
+          </div>
+
+          <div class="acciones">
+            <a class="boton" id="boton-whatsapp" href="mailto:soporte.tiendyfacil@gmail.com?subject=Quiero%20TiendyFacil" target="_blank" rel="noopener">Quiero TiendyFacil</a>
+            <span class="prueba">Incluye 14 días de prueba gratis. ¿Más de un negocio o de una computadora? Cada uno extra suma <span data-precio="extra"></span> por mes.</span>
+          </div>
+        </article>
+
+      </div></div>
+    </div>
+
+    <!-- Para uso diario -->
+    <div class="categoria revelar">
+      <button class="cat-boton" aria-expanded="false">
+        <span>Para uso diario</span>
+        <svg class="flecha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="cat-cuerpo"><div class="cat-interior">
+
+        <article class="app-tarjeta myfolio">
+          <div class="app-cabeza">
+            <img class="app-logo" src="data:image/png;base64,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" alt="Logo de MyFolio">
+            <div>
+              <h4>MyFolio</h4>
+              <div class="pastillas"><span class="pastilla">Gratis</span></div>
+            </div>
+          </div>
+          <p class="descripcion">Uso libre y gratuito. Sabé cuánto podés gastar y en qué. Se abre desde el navegador y se instala en tu celular como una app más.</p>
+          <div class="acciones">
+            <a class="boton" href="https://zenda-apps.github.io/myfolio/">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>
+              Usar MyFolio gratis
+            </a>
+          </div>
+        </article>
+
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="contenedor">
+    <span>© <span id="anio"></span> Zenda Apps</span>
+    <span>Contacto: <a href="mailto:zenda.apps.contacto@gmail.com">zenda.apps.contacto@gmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+  // ==================== PRECIOS DE TIENDYFACIL (cambialos acá) ====================
+  const PRECIO_MENSUAL = 39900;
+  const PRECIO_ANUAL = 399000;
+  const PRECIO_NEGOCIO_EXTRA = 9900;
+
+  // ==================== WHATSAPP (poné tu número acá) ====================
+  // Formato: 549 + código de área sin 0 + número sin 15. Ej: Mendoza 261 1234567 → "5492611234567"
+  // Mientras esté vacío, el botón abre un mail.
+  const WHATSAPP = "";
+  const MENSAJE_WHATSAPP = "Hola! Quiero saber más sobre TiendyFacil.";
+  if (WHATSAPP) {
+    document.getElementById("boton-whatsapp").href =
+      "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(MENSAJE_WHATSAPP);
+  }
+  // ===============================================================================
+
+  const pesos = n => "$ " + n.toLocaleString("es-AR");
+  document.querySelector('[data-precio="mensual"]').textContent = pesos(PRECIO_MENSUAL);
+  document.querySelector('[data-precio="anual"]').textContent = pesos(PRECIO_ANUAL);
+  document.querySelector('[data-precio="ahorro"]').textContent = pesos(PRECIO_MENSUAL * 12 - PRECIO_ANUAL);
+  document.querySelector('[data-precio="extra"]').textContent = pesos(PRECIO_NEGOCIO_EXTRA);
+  document.getElementById("anio").textContent = new Date().getFullYear();
+
+  // ---------- La barra toma el color de lo que tiene justo debajo ----------
+  const barra = document.getElementById("barra");
+  const bienvenida = document.querySelector(".bienvenida");
+  const historia = document.getElementById("historia");
+  const ALTO_BARRA = 70;
+  const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+  const NEGRO_RGB = [0,0,0], MARINO_RGB = hex("#0A1D3D"), AZUL_RGB = hex("#1D4BAD"), CELESTE_RGB = hex("#9CC0E8"), CREMA_RGB = hex("#F3EFE6");
+  const entre = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+
+  // Mismo degradé que la historia en el CSS (marino → azul → celeste → crema)
+  function colorHistoria(y, alto) {
+    const paradas = [[0, MARINO_RGB], [alto - 360, MARINO_RGB], [alto - 300, hex("#12306E")], [alto - 230, AZUL_RGB],
+                     [alto - 160, hex("#5D8BD3")], [alto - 100, CELESTE_RGB], [alto - 40, hex("#E2E4E8")], [alto, CREMA_RGB]];
+    for (let i = 1; i < paradas.length; i++) {
+      if (y <= paradas[i][0]) {
+        const [y0, c0] = paradas[i-1], [y1, c1] = paradas[i];
+        return entre(c0, c1, y1 === y0 ? 1 : Math.max(0, (y - y0) / (y1 - y0)));
+      }
+    }
+    return CREMA_RGB;
+  }
+
+  function colorDebajo() {
+    const y = scrollY + ALTO_BARRA / 2;                       // el medio de la barra, en la página
+    const finBienvenida = bienvenida.offsetTop + bienvenida.offsetHeight;
+    const iniHistoria = historia.offsetTop, finHistoria = iniHistoria + historia.offsetHeight;
+    if (y < finBienvenida) return NEGRO_RGB;
+    if (y < finHistoria) return colorHistoria(y - iniHistoria, historia.offsetHeight);
+    return CREMA_RGB;                                          // aplicaciones y pie
+  }
+
+  function colorBarra() {
+    const finBienvenida = bienvenida.offsetHeight - ALTO_BARRA;
+    const oculta = scrollY > 10 && scrollY < finBienvenida;
+    barra.classList.toggle("oculta", oculta);
+    if (scrollY <= 10) {                                       // arriba de todo: transparente
+      barra.classList.remove("con-fondo", "claro");
+      barra.style.background = "";
+      return;
+    }
+    const [rr, gg, bb] = colorDebajo();
+    barra.classList.add("con-fondo");
+    barra.style.background = `rgba(${rr}, ${gg}, ${bb}, 0.9)`;
+    const luz = (0.299 * rr + 0.587 * gg + 0.114 * bb) / 255;   // ¿el fondo es claro u oscuro?
+    barra.classList.toggle("claro", luz > 0.6);
+  }
+  addEventListener("scroll", colorBarra, { passive: true });
+  addEventListener("resize", colorBarra);
+  colorBarra();
+
+  // ---------- Cuadraditos del final de la historia: igual que la bienvenida, pero hacia el crema ----------
+  const lienzoH = document.getElementById("pixeles-historia");
+  const ctxH = lienzoH.getContext("2d");
+  let celdasH = [], ladoH = 0;
+  function armarPixelesHistoria() {
+    const ancho = lienzoH.clientWidth, alto = lienzoH.clientHeight, ppp = devicePixelRatio || 1;
+    lienzoH.width = ancho * ppp; lienzoH.height = alto * ppp; ctxH.setTransform(ppp, 0, 0, ppp, 0, 0);
+    ladoH = Math.max(34, Math.min(60, Math.round(ancho / 16)));      // mismo tamaño que arriba
+    const col = Math.ceil(ancho / ladoH), fil = Math.ceil(alto / ladoH);
+    const altoSeccion = historia.offsetHeight, inicioFranja = altoSeccion - fil * ladoH;
+    celdasH = [];
+    for (let c = 0; c < col; c++) {
+      const alturaColumna = 2 + Math.floor(Math.random() * (fil - 1));
+      for (let f = 0; f < fil; f++) {
+        const desdeAbajo = fil - 1 - f;
+        const profundidad = desdeAbajo / Math.max(1, fil - 1);
+        const dentro = desdeAbajo < alturaColumna || desdeAbajo < 2;
+        const base = desdeAbajo === 0 ? 1 : (dentro ? Math.max(0.12, 1 - profundidad * 0.95) : 0);
+        // color del fondo justo detrás de este cuadrado (el degradé)
+        const fondo = colorHistoria(inicioFranja + f * ladoH + ladoH / 2, altoSeccion);
+        celdasH.push({ c, f, base, fondo, fija: desdeAbajo === 0,
+                       valor: desdeAbajo === 0 ? 1 : base * (0.6 + Math.random() * 0.4), objetivo: base });
+      }
+    }
+    // el lienzo arranca a la misma altura que la primera fila
+    lienzoH.style.height = (fil * ladoH) + "px";
+  }
+  function dibujarPixelesHistoria() {
+    ctxH.clearRect(0, 0, lienzoH.clientWidth, lienzoH.clientHeight);
+    for (const x of celdasH) {
+      x.valor += (x.objetivo - x.valor) * 0.05;
+      if (x.valor < 0.01) continue;
+      ctxH.fillStyle = `rgb(${entre(x.fondo, CREMA_RGB, x.valor)})`;   // del degradé hacia el crema
+      ctxH.fillRect(x.c * ladoH, x.f * ladoH, ladoH + 0.5, ladoH + 0.5);
+    }
+  }
+  // solo se anima cuando está a la vista (para no cargar la computadora)
+  let hVisible = false;
+  new IntersectionObserver(e => { hVisible = e[0].isIntersecting; }).observe(lienzoH);
+  function animarH() {
+    if (hVisible) {
+      for (let i = 0; i < 3; i++) {
+        const x = celdasH[Math.floor(Math.random() * celdasH.length)];
+        if (x && x.base > 0 && !x.fija) x.objetivo = x.base * (0.35 + Math.random() * 0.75);
+      }
+      dibujarPixelesHistoria();
+    }
+    requestAnimationFrame(animarH);
+  }
+  armarPixelesHistoria(); animarH();
+  let esperaH; addEventListener("resize", () => { clearTimeout(esperaH); esperaH = setTimeout(armarPixelesHistoria, 200); });
+
+  // ---------- Historia / Aplicaciones: bajar deslizando, no de golpe ----------
+  function deslizarA(destino) {
+    const inicio = scrollY, distancia = destino - inicio;
+    if (Math.abs(distancia) < 2) { scrollTo(0, destino); return; }
+    const duracion = Math.min(1400, Math.max(600, Math.abs(distancia) * 0.6));
+    const t0 = performance.now();
+    const suave = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    function paso(ahora) {
+      const t = Math.min(1, (ahora - t0) / duracion);
+      scrollTo(0, inicio + distancia * suave(t));
+      if (t < 1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  }
+  document.querySelectorAll('nav a[href^="#"], a.deslizar[href^="#"]').forEach(enlace => {
+    enlace.addEventListener("click", e => {
+      const destino = document.querySelector(enlace.getAttribute("href"));
+      if (!destino) return;
+      e.preventDefault();
+      deslizarA(destino.getBoundingClientRect().top + scrollY - ALTO_BARRA + 1);
+    });
+  });
+
+  // ---------- Los textos aparecen al bajar ----------
+  const observador = new IntersectionObserver(entradas => {
+    entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visto"); observador.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll(".revelar").forEach(el => observador.observe(el));
+
+  // ---------- Cuadraditos de la bienvenida ----------
+  // Una "ciudad" de cuadrados: más oscuros arriba, azul marino abajo,
+  // que se prenden y apagan de a poco; algunos brillan en azul.
+  const lienzo = document.getElementById("pixeles");
+  const ctx = lienzo.getContext("2d");
+  const quieto = false;   // siempre animado (aunque Windows tenga las animaciones apagadas)
+  let celdas = [], col = 0, fil = 0, lado = 0;
+
+  const mezclar = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
+  const NEGRO = [0, 0, 0], MARINO = [10, 29, 61], AZUL = [31, 80, 185];
+
+  function armar() {
+    const ancho = lienzo.clientWidth, alto = lienzo.clientHeight, ppp = devicePixelRatio || 1;
+    lienzo.width = ancho * ppp; lienzo.height = alto * ppp;
+    ctx.setTransform(ppp, 0, 0, ppp, 0, 0);
+    lado = Math.max(34, Math.min(60, Math.round(ancho / 16)));
+    col = Math.ceil(ancho / lado); fil = Math.ceil(alto / lado);
+    celdas = [];
+    for (let c = 0; c < col; c++) {
+      const alturaColumna = 2 + Math.floor(Math.random() * (fil - 1));   // qué tan alta es cada "torre"
+      for (let f = 0; f < fil; f++) {
+        const desdeAbajo = fil - 1 - f;
+        const profundidad = desdeAbajo / Math.max(1, fil - 1);           // 0 abajo, 1 arriba
+        const dentro = desdeAbajo < alturaColumna || desdeAbajo < 2;
+        let base = dentro ? Math.max(0.12, 1 - profundidad * 0.95) : 0;
+        if (desdeAbajo === 0) {   // la última fila queda fija, igual a "Nuestra historia"
+          celdas.push({ c, f, base: 1, valor: 1, objetivo: 1, azul: 0, fija: true });
+          continue;
+        }
+        celdas.push({ c, f, base, valor: base * (0.6 + Math.random() * 0.4), objetivo: base, azul: 0 });
+      }
+    }
+    for (let i = 0; i < Math.max(3, Math.round(col / 4)); i++) prenderAzul();
+  }
+
+  function prenderAzul() {
+    const candidatas = celdas.filter(x => x.base > 0.35 && x.azul === 0 && !x.fija);
+    // (sin cuadraditos azules fuertes: solo el brillo suave del marino)
+  }
+
+  function dibujar() {
+    ctx.clearRect(0, 0, lienzo.clientWidth, lienzo.clientHeight);
+    for (const x of celdas) {
+      x.valor += (x.objetivo - x.valor) * 0.05;
+      x.azul += ((x.azulObjetivo || 0) - x.azul) * 0.04;
+      if (x.valor < 0.01 && x.azul < 0.01) continue;
+      let color = mezclar(NEGRO, MARINO, x.valor);
+      ctx.fillStyle = `rgb(${color})`;
+      ctx.fillRect(x.c * lado, x.f * lado, lado + 0.5, lado + 0.5);
+    }
+  }
+
+  function animar() {
+    // Cada tanto, algunos cuadrados cambian de tono...
+    for (let i = 0; i < 3; i++) {
+      const x = celdas[Math.floor(Math.random() * celdas.length)];
+      if (x.base > 0 && !x.fija) x.objetivo = x.base * (0.35 + Math.random() * 0.75);
+    }
+    // ...y de vez en cuando un azul se apaga y se prende otro
+    if (Math.random() < 0.02) {
+      const azules = celdas.filter(x => x.azulObjetivo === 1);
+      if (azules.length) azules[Math.floor(Math.random() * azules.length)].azulObjetivo = 0;
+      prenderAzul();
+    }
+    dibujar();
+    requestAnimationFrame(animar);
+  }
+
+  armar();
+  if (quieto) { celdas.forEach(x => { x.valor = x.base; x.azul = x.azulObjetivo || 0; }); dibujar(); }
+  else animar();
+  let espera;
+  addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(() => { armar(); if (quieto) dibujar(); }, 200); });
+
+  // Categorías desplegables: empiezan cerradas y se abren/cierran deslizando
+  document.querySelectorAll(".cat-boton").forEach(boton => {
+    const cuerpo = boton.nextElementSibling;
+    cuerpo.addEventListener("transitionend", e => {
+      if (e.propertyName === "height" && boton.getAttribute("aria-expanded") === "true") cuerpo.style.height = "auto";
+    });
+    boton.addEventListener("click", () => {
+      const abrir = boton.getAttribute("aria-expanded") !== "true";
+      boton.setAttribute("aria-expanded", String(abrir));
+      if (abrir) {
+        cuerpo.style.height = cuerpo.scrollHeight + "px";
+      } else {
+        cuerpo.style.height = cuerpo.scrollHeight + "px";   // desde el alto real...
+        cuerpo.offsetHeight;                                 // (fuerza al navegador a tomarlo)
+        cuerpo.style.height = "0px";                         // ...hasta cerrado
+      }
+    });
+  });
+</script>
+</body>
+</html>
